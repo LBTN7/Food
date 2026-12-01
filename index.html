@@ -1,401 +1,796 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#34764b">
-<title>Frigo Futé — Ton assistant anti-gaspi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frigo Futé</title>
 <style>
-:root{--bg:#f3f7ef;--card:#fff;--ink:#203126;--muted:#68776c;--green:#34764b;--pale:#e1f0e2;--line:#dfe8dc;--orange:#fff0d9;--red:#fde6e2}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer;touch-action:manipulation}
-.app{max-width:900px;margin:auto;padding:14px 13px 105px}
-.top{display:flex;justify-content:space-between;align-items:center;margin:3px 0 16px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:21px}
-.logo{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:var(--green);color:white;font-size:25px}
-.tag{display:block;color:var(--muted);font-size:10px;letter-spacing:1.2px}
-.hero{background:var(--green);color:white;padding:23px;border-radius:23px}
-.hero small{font-weight:800;letter-spacing:1.4px;color:#e3f2e4}
-.hero h1{font-size:clamp(30px,7vw,43px);line-height:1.05;margin:12px 0}
-.hero p{color:#e5f1e5}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
-.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px}
-.stat strong{display:block;font-size:23px}
-.stat span,.muted{color:var(--muted);font-size:12px}
-.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:24px 0 11px}
-.sectionhead h2{margin:0;font-size:21px}
-.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--ink);color:#fff;font-weight:750}
-.btn.green{background:var(--green)}
-.btn.soft{background:var(--pale);color:var(--green)}
-.btn.line{background:white;border:1px solid var(--line);color:var(--ink)}
-.btn.red{background:var(--red);color:#943d32}
-.btn.small{font-size:12px;padding:8px 10px}
-.field{width:100%;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
-label{display:block;font-weight:750;font-size:13px;margin:0 0 5px}
-.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.full{grid-column:1/-1}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.food{min-width:0;overflow:hidden;background:white;border:1px solid var(--line);border-radius:16px}
-.foodphoto{height:115px;background:#eaf1e6;display:grid;place-items:center;font-size:42px;overflow:hidden}
-.foodphoto img{width:100%;height:100%;object-fit:cover}
-.foodinfo{padding:10px}
-.foodname{font-weight:800;overflow-wrap:anywhere}
-.foodinfo .muted{margin:4px 0}
-.pill{display:inline-block;border-radius:99px;background:#eef3eb;padding:4px 8px;font-size:11px;font-weight:750;margin-top:4px}
-.warn{background:var(--orange);color:#855600}
-.danger{background:var(--red);color:#96372b}
-.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.actions button{flex:1}
-.bottomnav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:flex;gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#fffffff5;border-top:1px solid var(--line);backdrop-filter:blur(12px)}
-.navbtn{flex:1;min-width:0;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:11px;font-weight:800;padding:7px 1px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.navbtn span{font-size:21px;line-height:1}
-.navbtn.active{background:var(--pale);color:var(--green)}
-.hidden{display:none!important}
-.empty{grid-column:1/-1;text-align:center;padding:24px 12px;border:1px dashed #cbd9c8;border-radius:16px;color:var(--muted)}
-.recipe{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-.recipe h3{margin:0 0 6px}
-.preview img{display:block;max-width:180px;max-height:160px;border-radius:12px;margin-top:8px}
-.modalback{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end;justify-content:center;padding:10px}
-.modal{width:min(600px,100%);max-height:92dvh;overflow:auto;background:white;border-radius:22px;padding:17px}
-.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.modalhead h2{margin:0}
-.toast{position:fixed;z-index:50;bottom:92px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 16px;border-radius:12px;max-width:90%;box-shadow:0 5px 20px #0002}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.foodphoto{height:135px}.modalback{align-items:center}}
-@media(max-width:390px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{gap:5px}.stat{padding:9px}.stat strong{font-size:20px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:20px}.navbtn{font-size:10px}}
+:root {
+  --green:#426746;
+  --light:#e8efe4;
+  --bg:#f6f5ef;
+  --card:#ffffff;
+  --text:#252820;
+  --muted:#70756c;
+  --border:#e2e4da;
+  --orange:#fff0d9;
+  --red:#fde8e5;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.5;
+}
+button,input,select { font:inherit; }
+button { cursor:pointer; touch-action:manipulation; }
+.app { max-width:900px; margin:auto; padding:16px 14px 40px; }
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:18px;
+}
+.logo {
+  background:var(--green);
+  color:white;
+  border-radius:14px;
+  padding:10px;
+  font-size:25px;
+}
+.brand { font-size:22px; font-weight:900; }
+.brand small {
+  display:block;
+  font-size:10px;
+  letter-spacing:1px;
+  color:var(--muted);
+}
+.count {
+  background:var(--light);
+  color:var(--green);
+  border-radius:30px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:bold;
+}
+.hero {
+  background:var(--green);
+  color:white;
+  border-radius:22px;
+  padding:24px;
+  margin-bottom:16px;
+}
+.hero h1 { font-size:clamp(28px,7vw,42px); line-height:1.1; margin:10px 0; }
+.hero p { margin-bottom:0; color:#edf3e9; }
+.nav {
+  display:flex;
+  gap:8px;
+  margin:15px 0 20px;
+  overflow-x:auto;
+  padding:3px 1px 8px;
+}
+.nav button {
+  flex:1;
+  min-width:125px;
+  border:1px solid var(--border);
+  background:white;
+  color:var(--muted);
+  padding:13px 10px;
+  border-radius:13px;
+  font-size:13px;
+  font-weight:bold;
+}
+.nav button.active {
+  background:var(--green);
+  color:white;
+  border-color:var(--green);
+}
+.tab { display:none; }
+.tab.active { display:block; }
+h2 { font-size:23px; margin:0 0 5px; }
+h3 { margin:0 0 8px; }
+.muted { color:var(--muted); font-size:13px; }
+.panel,.food,.recipe {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:16px;
+  margin:12px 0;
+}
+.formgrid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.full { grid-column:1/-1; }
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+.field {
+  display:block;
+  width:100%;
+  min-width:0;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:white;
+  color:var(--text);
+}
+.btn {
+  border:0;
+  background:var(--green);
+  color:white;
+  border-radius:11px;
+  padding:11px 14px;
+  font-weight:bold;
+}
+.btn.secondary { background:var(--light); color:var(--green); }
+.btn.outline { background:white; color:var(--text); border:1px solid var(--border); }
+.btn.danger { background:var(--red); color:#92352d; }
+.btn.small { padding:8px 10px; font-size:12px; }
+.sectionhead {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:22px 0 10px;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.food { margin:0; min-width:0; overflow-wrap:anywhere; }
+.food .meta { font-size:12px; color:var(--muted); }
+.actions { display:flex; gap:7px; margin-top:12px; }
+.actions button { flex:1; }
+.tag {
+  display:inline-block;
+  background:#efefe8;
+  border-radius:30px;
+  padding:4px 8px;
+  font-size:11px;
+  margin:5px 4px 3px 0;
+}
+.tag.good { background:var(--light); color:var(--green); }
+.tag.warn { background:var(--orange); color:#81520c; }
+.notice {
+  background:var(--orange);
+  padding:12px;
+  border-radius:12px;
+  margin:12px 0;
+  font-size:13px;
+}
+.empty {
+  border:1px dashed #c9cbbf;
+  border-radius:15px;
+  text-align:center;
+  padding:24px 14px;
+  color:var(--muted);
+  margin:12px 0;
+}
+.recipe h3 { font-size:19px; }
+.recipe details { border-top:1px solid var(--border); margin-top:12px; padding-top:10px; }
+.recipe summary { font-weight:bold; cursor:pointer; }
+.recipe li { margin:6px 0; }
+.recipe-list { display:grid; grid-template-columns:1fr; gap:4px; }
+@media(min-width:650px) {
+  .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .recipe-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:420px) {
+  .formgrid { grid-template-columns:1fr; }
+  .full { grid-column:auto; }
+  .hero { padding:20px; }
+  .nav button { min-width:115px; padding:11px 8px; }
+}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top">
-<div class="brand"><div class="logo">🥦</div><div>Frigo Futé<span class="tag">TON ALLIÉ ANTI-GASPI</span></div></div>
-<button class="btn line small" type="button" onclick="openForm()">＋ Ajouter</button>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="logo">🥦</span>
+    <div class="brand">Frigo Futé
+      <small>CUISINE MALIGNE, MOINS DE GASPILLAGE</small>
+    </div>
+  </div>
+  <span class="count" id="foodCount">0 aliment</span>
 </header>
-<main>
-<section id="page-home">
-<div class="hero">
-<small>MOINS DE GASPILLAGE, PLUS D’IDÉES</small>
-<h1>Ton frigo a<br>des idées.</h1>
-<p>Enregistre tes aliments, surveille les dates et trouve quoi cuisiner.</p>
-<button class="btn" type="button" onclick="openForm()">＋ Ajouter un aliment</button>
-</div>
-<div class="stats">
-<div class="stat"><strong id="statTotal">0</strong><span>En stock</span></div>
-<div class="stat"><strong id="statSoon">0</strong><span>À manger bientôt</span></div>
-<div class="stat"><strong id="statExpired">0</strong><span>Date dépassée</span></div>
-</div>
-<div class="sectionhead"><div><h2>À consommer bientôt</h2><div class="muted">Pour éviter de jeter.</div></div><button class="btn line small" type="button" onclick="go('foods')">Tout voir →</button></div>
-<div id="homeSoon" class="grid"></div>
-<div class="sectionhead"><div><h2>Une idée de recette ?</h2><div class="muted">Avec les aliments de ton frigo.</div></div><button class="btn soft small" type="button" onclick="go('recipes')">Recettes →</button></div>
-<div id="homeRecipes"></div>
+
+<section class="hero">
+  <div>TON ASSISTANT CUISINE</div>
+  <h1>Transforme tes aliments en bons repas.</h1>
+  <p>Enregistre ce que tu as, trouve des idées de recettes et évite le gaspillage.</p>
 </section>
 
-<section id="page-foods" class="hidden">
-<div class="sectionhead"><div><h2>Mon frigo</h2><div class="muted" id="foodCount">0 aliment</div></div><button class="btn green" type="button" onclick="openForm()">＋ Ajouter</button></div>
-<div class="formgrid" style="margin-bottom:13px">
-<div><label for="searchFood">Rechercher un aliment</label><input id="searchFood" class="field" type="search" placeholder="Ex. tomates"></div>
-<div><label for="filterType">Catégorie</label><select id="filterType" class="field"><option value="">Toutes</option><option>Fruits et légumes</option><option>Produits laitiers</option><option>Viande et poisson</option><option>Épicerie</option><option>Boissons</option><option>Autre</option></select></div>
-</div>
-<div id="foodsGrid" class="grid"></div>
-</section>
-
-<section id="page-recipes" class="hidden">
-<div class="sectionhead"><div><h2>Recettes</h2><div class="muted">Des idées simples avec ton stock.</div></div></div>
-<div class="panel">
-<label for="recipeSearch">Ingrédient ou recette souhaitée</label>
-<input id="recipeSearch" class="field" placeholder="Ex. œufs, pâtes, tomates">
-<p class="muted">Laisse vide pour utiliser tous tes aliments.</p>
-<button class="btn green" type="button" onclick="renderRecipes()">Trouver des recettes</button>
-</div>
-<div id="recipesList"></div>
-</section>
-
-<section id="page-settings" class="hidden">
-<div class="sectionhead"><div><h2>Paramètres</h2><div class="muted">Gère tes données.</div></div></div>
-<div class="panel">
-<h3>Exporter mes aliments</h3><p class="muted">Télécharge une copie de ta liste.</p>
-<button class="btn green" type="button" onclick="exportData()">Exporter mes données</button>
-<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-<h3>Effacer toutes les données</h3><p class="muted">Cette action supprime les aliments et photos de ce navigateur.</p>
-<button class="btn red" type="button" onclick="clearData()">Tout effacer</button>
-</div>
-<div class="panel"><b>Confidentialité</b><p class="muted">Les aliments et photos restent enregistrés dans le navigateur de cet appareil. Ils ne sont pas automatiquement partagés avec d’autres personnes.</p></div>
-</section>
-</main>
-</div>
-
-<nav class="bottomnav" aria-label="Navigation principale">
-<button class="navbtn active" type="button" data-tab="home" onclick="go('home')"><span>⌂</span>Accueil</button>
-<button class="navbtn" type="button" data-tab="foods" onclick="go('foods')"><span>🧊</span>Mon frigo</button>
-<button class="navbtn" type="button" data-tab="recipes" onclick="go('recipes')"><span>🍳</span>Recettes</button>
-<button class="navbtn" type="button" data-tab="settings" onclick="go('settings')"><span>⚙️</span>Paramètres</button>
+<nav class="nav" aria-label="Navigation">
+  <button type="button" class="active" data-tab="inventory">🧊 Mon frigo</button>
+  <button type="button" data-tab="myrecipes">🍳 Avec mes aliments</button>
+  <button type="button" data-tab="explore">📚 Toutes les recettes</button>
 </nav>
 
-<div id="modalBack" class="modalback hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-<div class="modal">
-<div class="modalhead"><h2 id="modalTitle">Ajouter un aliment</h2><button class="btn line" type="button" onclick="closeForm()">✕</button></div>
-<form id="foodForm">
-<input type="hidden" id="foodId">
-<div class="formgrid">
-<div class="full"><label for="foodName">Nom de l’aliment *</label><input id="foodName" class="field" required maxlength="80" placeholder="Ex. Yaourts nature"></div>
-<div><label for="foodType">Catégorie</label><select id="foodType" class="field"><option>Fruits et légumes</option><option>Produits laitiers</option><option>Viande et poisson</option><option>Épicerie</option><option>Boissons</option><option>Autre</option></select></div>
-<div><label for="foodQty">Quantité</label><input id="foodQty" class="field" placeholder="Ex. 4 pièces"></div>
-<div><label for="foodExpiry">Date de péremption</label><input id="foodExpiry" class="field" type="date"></div>
-<div><label for="foodPlace">Lieu de stockage</label><select id="foodPlace" class="field"><option>Frigo</option><option>Congélateur</option><option>Placard</option><option>Corbeille à fruits</option></select></div>
-<div class="full"><label for="foodPhoto">Photo de l’aliment (facultatif)</label><input id="foodPhoto" class="field" type="file" accept="image/*" capture="environment"><div id="photoPreview" class="preview muted">Tu peux prendre une photo ou choisir une image.</div></div>
+<section id="tab-inventory" class="tab active">
+  <h2>Mon frigo</h2>
+  <p class="muted">Ajoute tes aliments et leurs dates limites si tu les connais.</p>
+
+  <div class="panel">
+    <form id="foodForm">
+      <div class="formgrid">
+        <div class="full">
+          <label for="foodName">Nom de l'aliment *</label>
+          <input class="field" id="foodName" required maxlength="80"
+                 placeholder="Ex. œufs, tomates, riz">
+        </div>
+        <div>
+          <label for="foodQty">Quantité</label>
+          <input class="field" id="foodQty" placeholder="Ex. 4, 500 g">
+        </div>
+        <div>
+          <label for="foodCategory">Catégorie</label>
+          <select class="field" id="foodCategory">
+            <option>Fruits et légumes</option>
+            <option>Viande et poisson</option>
+            <option>Produits laitiers</option>
+            <option>Féculents</option>
+            <option>Épicerie</option>
+            <option>Surgelés</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        <div>
+          <label for="foodDate">Date limite</label>
+          <input class="field" id="foodDate" type="date">
+        </div>
+        <div>
+          <label for="foodPlace">Conservation</label>
+          <select class="field" id="foodPlace">
+            <option>Frigo</option>
+            <option>Congélateur</option>
+            <option>Placard</option>
+          </select>
+        </div>
+        <div class="full">
+          <button class="btn" type="submit">＋ Ajouter l'aliment</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div id="expiryNotice"></div>
+
+  <div class="sectionhead">
+    <div>
+      <h2>Mes aliments</h2>
+      <p class="muted">Les dates les plus urgentes apparaissent en premier.</p>
+    </div>
+    <button class="btn outline small" type="button" id="showAllFoods">Tout afficher</button>
+  </div>
+
+  <input class="field" id="inventorySearch" placeholder="Rechercher un aliment">
+  <div id="inventoryGrid" class="grid" style="margin-top:12px"></div>
+</section>
+
+<section id="tab-myrecipes" class="tab">
+  <h2>Recettes avec mes aliments</h2>
+  <p class="muted">Des idées selon ce que tu as déjà dans ton frigo.</p>
+
+  <div class="notice">
+    Les recettes sont classées selon les ingrédients disponibles.
+    L'eau, le sel, le poivre et l'huile sont considérés comme des ingrédients de base.
+  </div>
+
+  <div class="panel">
+    <div class="formgrid">
+      <div>
+        <label for="mealType">Type de repas</label>
+        <select class="field" id="mealType">
+          <option value="all">Tous les repas</option>
+          <option value="rapide">Rapide (25 min maximum)</option>
+          <option value="vegetarien">Végétarien</option>
+          <option value="complet">Repas complet</option>
+        </select>
+      </div>
+      <div>
+        <label for="maxMissing">Ingrédients manquants maximum</label>
+        <select class="field" id="maxMissing">
+          <option value="0">Aucun</option>
+          <option value="1">1 ingrédient</option>
+          <option value="2" selected>2 ingrédients</option>
+          <option value="99">Tout afficher</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="myRecipeResults"></div>
+</section>
+
+<section id="tab-explore" class="tab">
+  <h2>Toutes les recettes</h2>
+  <p class="muted">Cherche librement une recette, même si tu n'as pas ses ingrédients.</p>
+
+  <div class="panel">
+    <div class="formgrid">
+      <div class="full">
+        <label for="recipeSearch">Nom ou ingrédient</label>
+        <input class="field" id="recipeSearch"
+               placeholder="Ex. crêpes, poulet, tomate">
+      </div>
+      <div>
+        <label for="exploreCategory">Catégorie</label>
+        <select class="field" id="exploreCategory">
+          <option value="">Toutes les catégories</option>
+          <option>Plat principal</option>
+          <option>Pâtes et riz</option>
+          <option>Salade</option>
+          <option>Soupe</option>
+          <option>Petit-déjeuner</option>
+          <option>Dessert</option>
+          <option>Végétarien</option>
+        </select>
+      </div>
+      <div>
+        <label for="exploreTime">Temps maximum</label>
+        <select class="field" id="exploreTime">
+          <option value="999">Peu importe</option>
+          <option value="15">15 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="exploreResults" class="recipe-list"></div>
+</section>
+
 </div>
-<div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn line" type="button" onclick="closeForm()">Annuler</button><button class="btn green" type="submit">Enregistrer</button></div>
-</form>
-</div>
-</div>
-<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
 <script>
-'use strict';
-const $=id=>document.getElementById(id);
-const STORAGE_KEY='frigo-fute-v1';
-let foods=readFoods(),photoData=null,toastTimer=null;
+"use strict";
 
-function readFoods(){
-  try{
-    const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
-    return Array.isArray(data)?data:[];
-  }catch(e){return []}
-}
-function saveFoods(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(foods));return true}
-  catch(e){notify('Stockage plein. Essaie une photo plus petite ou supprime des photos.');return false}
-}
-function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function esc(s){
-  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function notify(message){
-  const el=$('toast');
-  el.textContent=message;
-  el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>el.classList.add('hidden'),2800);
+/* NAVIGATION : les boutons ouvrent réellement chaque onglet */
+const $ = id => document.getElementById(id);
+
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach(section => {
+    section.classList.toggle("active", section.id === "tab-" + name);
+  });
+
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.tab === name);
+  });
+
+  if (name === "inventory") renderInventory();
+  if (name === "myrecipes") renderMyRecipes();
+  if (name === "explore") renderExplore();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* NAVIGATION : chaque bouton affiche directement la section correspondante. */
-function go(tab){
-  const valid=['home','foods','recipes','settings'];
-  if(!valid.includes(tab))tab='home';
-  valid.forEach(name=>{
-    const page=$('page-'+name);
-    if(page)page.classList.toggle('hidden',name!==tab);
-  });
-  document.querySelectorAll('.navbtn').forEach(button=>{
-    const active=button.dataset.tab===tab;
-    button.classList.toggle('active',active);
-    button.setAttribute('aria-current',active?'page':'false');
-  });
-  if(tab==='foods')renderFoods();
-  if(tab==='recipes')renderRecipes();
-  window.scrollTo({top:0,behavior:'auto'});
-}
-window.go=go;
-document.querySelectorAll('.navbtn').forEach(button=>{
-  button.addEventListener('click',()=>go(button.dataset.tab));
+document.querySelectorAll(".nav button").forEach(button => {
+  button.addEventListener("click", () => showTab(button.dataset.tab));
 });
 
-const icons={'Fruits et légumes':'🥦','Produits laitiers':'🥛','Viande et poisson':'🐟','Épicerie':'🥫','Boissons':'🧃','Autre':'🍽️'};
+/* ENREGISTREMENT DES ALIMENTS */
+const STORAGE_KEY = "frigo-fute-aliments-v2";
+let foods = loadFoods();
 
-function dayDiff(date){
-  if(!date)return null;
-  const today=new Date();today.setHours(0,0,0,0);
-  const d=new Date(date+'T00:00:00');
-  return Math.round((d-today)/86400000);
-}
-function status(food){
-  const n=dayDiff(food.expiry);
-  if(n===null)return{text:'Date non indiquée',cls:''};
-  if(n<0)return{text:'Date dépassée',cls:'danger'};
-  if(n===0)return{text:'Aujourd’hui',cls:'danger'};
-  if(n===1)return{text:'Demain',cls:'warn'};
-  if(n<=3)return{text:'Dans '+n+' jours',cls:'warn'};
-  return{text:'À '+new Date(food.expiry+'T00:00:00').toLocaleDateString('fr-FR'),cls:''};
-}
-function foodPhoto(food){
-  return food.photo?`<img src="${food.photo}" alt="Photo de ${esc(food.name)}">`:(icons[food.type]||'🍽️');
-}
-function foodCard(food){
-  const s=status(food);
-  return `<article class="food">
-    <div class="foodphoto">${foodPhoto(food)}</div>
-    <div class="foodinfo">
-      <div class="foodname">${esc(food.name)}</div>
-      <div class="muted">${esc(food.qty||'Quantité non précisée')}</div>
-      <div class="muted">${esc(food.place||'Frigo')}</div>
-      <span class="pill ${s.cls}">${esc(s.text)}</span>
-      <div class="actions"><button class="btn soft small" type="button" data-edit="${food.id}">Modifier</button><button class="btn line small" type="button" data-used="${food.id}">Consommé</button></div>
-      <div class="actions"><button class="btn red small" type="button" data-delete="${food.id}">Supprimer</button></div>
-    </div>
-  </article>`;
-}
-function empty(message){return `<div class="empty">${message}</div>`}
-
-function renderHome(){
-  const sorted=foods.slice().sort((a,b)=>(a.expiry||'9999').localeCompare(b.expiry||'9999'));
-  const soon=sorted.filter(f=>dayDiff(f.expiry)!==null&&dayDiff(f.expiry)<=3).slice(0,4);
-  $('statTotal').textContent=foods.length;
-  $('statSoon').textContent=sorted.filter(f=>dayDiff(f.expiry)!==null&&dayDiff(f.expiry)>=0&&dayDiff(f.expiry)<=3).length;
-  $('statExpired').textContent=sorted.filter(f=>dayDiff(f.expiry)!==null&&dayDiff(f.expiry)<0).length;
-  $('homeSoon').innerHTML=soon.length?soon.map(foodCard).join(''):empty('🎉 Rien à signaler pour les trois prochains jours. Ajoute tes aliments pour suivre les dates.');
-  renderHomeRecipes();
-  bindCardActions();
-}
-function renderFoods(){
-  const query=$('searchFood').value.trim().toLowerCase();
-  const type=$('filterType').value;
-  const list=foods.filter(f=>(!query||f.name.toLowerCase().includes(query))&&(!type||f.type===type)).sort((a,b)=>(a.expiry||'9999').localeCompare(b.expiry||'9999'));
-  $('foodCount').textContent=foods.length+' aliment'+(foods.length===1?'':'s');
-  $('foodsGrid').innerHTML=list.length?list.map(foodCard).join(''):empty(foods.length?'Aucun résultat. Essaie une autre recherche.':'Ton frigo est vide : appuie sur « Ajouter » pour commencer.');
-  bindCardActions();
-}
-function bindCardActions(){
-  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(foods.find(f=>f.id===b.dataset.edit)));
-  document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteFood(b.dataset.delete));
-  document.querySelectorAll('[data-used]').forEach(b=>b.onclick=()=>deleteFood(b.dataset.used,true));
-}
-function renderHomeRecipes(){
-  const list=foods.filter(f=>f.expiry&&dayDiff(f.expiry)>=0&&dayDiff(f.expiry)<=3).slice(0,3);
-  $('homeRecipes').innerHTML=list.length
-    ?`<div class="panel"><b>À utiliser en priorité</b><p class="muted">${list.map(f=>esc(f.name)).join(' · ')}</p><button class="btn soft small" type="button" onclick="go('recipes')">Trouver une recette</button></div>`
-    :`<div class="panel"><p class="muted">Ajoute des aliments pour recevoir des idées adaptées à ton stock.</p><button class="btn soft small" type="button" onclick="go('recipes')">Voir les recettes</button></div>`;
-}
-
-function openForm(food=null){
-  $('foodForm').reset();
-  $('foodId').value=food?.id||'';
-  photoData=food?.photo||null;
-  $('modalTitle').textContent=food?'Modifier un aliment':'Ajouter un aliment';
-  if(food){
-    $('foodName').value=food.name||'';
-    $('foodType').value=food.type||'Autre';
-    $('foodQty').value=food.qty||'';
-    $('foodExpiry').value=food.expiry||'';
-    $('foodPlace').value=food.place||'Frigo';
+function loadFoods() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    return [];
   }
-  $('photoPreview').innerHTML=food?.photo?`Photo actuelle :<img src="${food.photo}" alt="Photo actuelle">`:'Tu peux prendre une photo ou choisir une image.';
-  $('modalBack').classList.remove('hidden');
 }
-window.openForm=openForm;
-function closeForm(){
-  $('modalBack').classList.add('hidden');
-  photoData=null;
-  $('foodPhoto').value='';
-}
-window.closeForm=closeForm;
-$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeForm()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeForm()});
 
-function compressImage(file){
-  return new Promise((resolve,reject)=>{
-    if(!file.type.startsWith('image/'))return reject(Error('Choisis un fichier image.'));
-    const reader=new FileReader();
-    reader.onerror=()=>reject(Error('Impossible de lire la photo.'));
-    reader.onload=()=>{
-      const image=new Image();
-      image.onerror=()=>reject(Error('Cette image ne peut pas être ouverte.'));
-      image.onload=()=>{
-        const scale=Math.min(1,650/Math.max(image.width,image.height));
-        const canvas=document.createElement('canvas');
-        canvas.width=Math.max(1,Math.round(image.width*scale));
-        canvas.height=Math.max(1,Math.round(image.height*scale));
-        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-        resolve(canvas.toDataURL('image/jpeg',.68));
-      };
-      image.src=reader.result;
-    };
-    reader.readAsDataURL(file);
+function saveFoods() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(foods));
+  } catch (error) {
+    alert("Impossible d'enregistrer les aliments dans ce navigateur.");
+  }
+}
+
+function makeId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+function normalize(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+$("foodForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("foodName").value.trim();
+  if (!name) return;
+
+  foods.push({
+    id: makeId(),
+    name: name,
+    qty: $("foodQty").value.trim(),
+    category: $("foodCategory").value,
+    date: $("foodDate").value,
+    place: $("foodPlace").value
   });
-}
-$('foodPhoto').addEventListener('change',async e=>{
-  const file=e.target.files[0];
-  if(!file)return;
-  try{
-    photoData=await compressImage(file);
-    $('photoPreview').innerHTML=`Aperçu :<img src="${photoData}" alt="Aperçu de l’aliment">`;
-  }catch(error){notify(error.message)}
-});
-$('foodForm').addEventListener('submit',async e=>{
-  e.preventDefault();
-  const name=$('foodName').value.trim();
-  if(!name){notify('Écris le nom de l’aliment.');return}
-  const file=$('foodPhoto').files[0];
-  if(file){
-    try{photoData=await compressImage(file)}
-    catch(error){notify(error.message);return}
-  }
-  const oldId=$('foodId').value;
-  const food={id:oldId||makeId(),name,type:$('foodType').value,qty:$('foodQty').value.trim(),expiry:$('foodExpiry').value,place:$('foodPlace').value,photo:photoData||null};
-  if(oldId)foods=foods.map(f=>f.id===oldId?food:f);
-  else foods.push(food);
-  if(saveFoods()){
-    closeForm();renderAll();
-    notify(oldId?'Aliment modifié !':'Aliment ajouté !');
-  }
-});
-function deleteFood(foodId,used=false){
-  const food=foods.find(f=>f.id===foodId);
-  if(!food)return;
-  if(!used&&!confirm('Supprimer « '+food.name+' » ?'))return;
-  foods=foods.filter(f=>f.id!==foodId);
-  saveFoods();renderAll();
-  notify(used?'Marqué comme consommé.':'Aliment supprimé.');
-}
-$('searchFood').addEventListener('input',renderFoods);
-$('filterType').addEventListener('change',renderFoods);
 
-const recipeBank=[
-{name:'Omelette anti-gaspi',needs:['œuf','oeuf'],extras:['fromage','tomate','épinard'],steps:'Bats les œufs, ajoute les restes de légumes ou un peu de fromage, puis cuis à feu doux.'},
-{name:'Pâtes aux légumes',needs:['pâte'],extras:['tomate','courgette','épinard','fromage'],steps:'Fais cuire les pâtes. Fais revenir les légumes disponibles, mélange et ajoute un peu de fromage si tu en as.'},
-{name:'Salade composée',needs:['salade'],extras:['tomate','concombre','maïs','œuf','oeuf','thon'],steps:'Coupe les légumes disponibles, ajoute les protéines que tu as et assaisonne selon tes goûts.'},
-{name:'Poêlée de légumes',needs:['carotte','courgette','pomme de terre','brocoli'],extras:['oignon','ail'],steps:'Coupe les légumes en morceaux et fais-les cuire à la poêle avec un peu d’huile jusqu’à ce qu’ils soient tendres.'},
-{name:'Tartines gratinées',needs:['pain'],extras:['fromage','tomate','jambon'],steps:'Garnis le pain avec les ingrédients disponibles puis passe au four jusqu’à ce que ce soit chaud et doré.'},
-{name:'Smoothie fruité',needs:['banane','fraise','pomme','poire','orange'],extras:['yaourt','lait'],steps:'Mixe les fruits mûrs avec un peu de yaourt ou de lait si tu en as.'},
-{name:'Bol de riz garni',needs:['riz'],extras:['œuf','oeuf','petit pois','carotte','maïs'],steps:'Fais cuire le riz et ajoute les légumes disponibles. Ajoute un œuf bien cuit si tu en as.'},
-{name:'Yaourt aux fruits',needs:['yaourt'],extras:['banane','pomme','fraise','miel'],steps:'Ajoute des morceaux de fruits mûrs au yaourt et, si tu le souhaites, un peu de miel.'}
+  saveFoods();
+  $("foodForm").reset();
+  renderAll();
+  showTab("inventory");
+});
+
+$("showAllFoods").addEventListener("click", () => {
+  $("inventorySearch").value = "";
+  renderInventory();
+});
+
+$("inventorySearch").addEventListener("input", renderInventory);
+$("mealType").addEventListener("change", renderMyRecipes);
+$("maxMissing").addEventListener("change", renderMyRecipes);
+$("recipeSearch").addEventListener("input", renderExplore);
+$("exploreCategory").addEventListener("change", renderExplore);
+$("exploreTime").addEventListener("change", renderExplore);
+
+function daysUntil(date) {
+  if (!date) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(date + "T00:00:00");
+  return Math.round((target - today) / 86400000);
+}
+
+function deleteFood(id) {
+  const food = foods.find(item => item.id === id);
+  if (!food) return;
+
+  if (confirm("Supprimer " + food.name + " de ton frigo ?")) {
+    foods = foods.filter(item => item.id !== id);
+    saveFoods();
+    renderAll();
+  }
+}
+
+function consumeFood(id) {
+  foods = foods.filter(item => item.id !== id);
+  saveFoods();
+  renderAll();
+}
+
+function renderInventory() {
+  const search = normalize($("inventorySearch").value);
+
+  const list = foods
+    .filter(food =>
+      !search ||
+      normalize(food.name + " " + food.category + " " + food.place).includes(search)
+    )
+    .sort((a, b) => {
+      const da = a.date ? daysUntil(a.date) : 99999;
+      const db = b.date ? daysUntil(b.date) : 99999;
+      return da - db;
+    });
+
+  $("foodCount").textContent =
+    foods.length + " aliment" + (foods.length > 1 ? "s" : "");
+
+  const urgent = foods.filter(food =>
+    food.date && daysUntil(food.date) <= 2
+  );
+
+  $("expiryNotice").innerHTML = urgent.length
+    ? '<div class="notice"><b>⏰ Dates à vérifier</b><br>' +
+      urgent.map(food => {
+        const days = daysUntil(food.date);
+        let message = days < 0
+          ? "date dépassée"
+          : days === 0
+            ? "aujourd'hui"
+            : "dans " + days + " jour(s)";
+        return escapeHTML(food.name) + " — " + message;
+      }).join("<br>") +
+      "<br><span class='muted'>Vérifie les consignes de conservation avant consommation.</span></div>"
+    : "";
+
+  if (!list.length) {
+    $("inventoryGrid").innerHTML = search
+      ? '<div class="empty">Aucun aliment ne correspond à ta recherche.</div>'
+      : '<div class="empty">Ton frigo est vide.<br>Ajoute ton premier aliment avec le formulaire.</div>';
+    return;
+  }
+
+  $("inventoryGrid").innerHTML = list.map(food => {
+    let dateTag = '<span class="tag">Sans date</span>';
+
+    if (food.date) {
+      const days = daysUntil(food.date);
+      if (days < 0) dateTag = '<span class="tag warn">Date dépassée</span>';
+      else if (days === 0) dateTag = '<span class="tag warn">Aujourd’hui</span>';
+      else if (days <= 3) dateTag = '<span class="tag warn">Dans ' + days + ' j</span>';
+      else dateTag = '<span class="tag">' +
+        new Date(food.date + "T12:00:00").toLocaleDateString("fr-FR") +
+        '</span>';
+    }
+
+    return `
+      <article class="food">
+        <h3>${escapeHTML(food.name)}</h3>
+        <div class="meta">${escapeHTML(food.category)} · ${escapeHTML(food.place)}</div>
+        ${food.qty ? '<div class="meta">Quantité : ' + escapeHTML(food.qty) + '</div>' : ''}
+        ${dateTag}
+        <div class="actions">
+          <button class="btn secondary small" type="button" data-consume="${food.id}">Consommé</button>
+          <button class="btn outline small" type="button" data-delete="${food.id}">Supprimer</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+/* CATALOGUE DE RECETTES */
+const recipes = [
+  {
+    name:"Omelette au fromage",
+    category:"Plat principal", time:12, servings:1,
+    types:["rapide","vegetarien"],
+    ingredients:["œufs","fromage","beurre"],
+    steps:["Bats les œufs dans un bol avec du sel et du poivre.","Fais chauffer un peu de beurre dans une poêle.","Verse les œufs, ajoute le fromage et cuis jusqu'à ce que l'omelette soit prise."],
+    tip:"Accompagne de pain ou de salade pour un repas plus complet."
+  },
+  {
+    name:"Pâtes à la tomate",
+    category:"Pâtes et riz", time:20, servings:2,
+    types:["rapide","vegetarien","complet"],
+    ingredients:["pâtes","tomates","ail","oignon","fromage"],
+    steps:["Fais cuire les pâtes dans de l'eau bouillante.","Fais revenir l'oignon et l'ail hachés dans un peu d'huile.","Ajoute les tomates et laisse mijoter 10 minutes.","Mélange avec les pâtes et ajoute le fromage."],
+    tip:"Des tomates en boîte conviennent aussi."
+  },
+  {
+    name:"Riz au poulet et légumes",
+    category:"Plat principal", time:25, servings:2,
+    types:["rapide","complet"],
+    ingredients:["riz","poulet","carotte","petits pois","oignon"],
+    steps:["Fais cuire le riz.","Coupe le poulet en morceaux et cuis-le complètement dans une poêle.","Ajoute les légumes coupés et fais revenir jusqu'à ce qu'ils soient tendres.","Ajoute le riz, mélange et réchauffe le tout."],
+    tip:"Vérifie toujours que le poulet est bien cuit à cœur."
+  },
+  {
+    name:"Salade au thon",
+    category:"Salade", time:15, servings:1,
+    types:["rapide","complet"],
+    ingredients:["thon","salade","tomate","œuf","maïs"],
+    steps:["Fais cuire l'œuf 9 à 10 minutes puis écale-le.","Lave et coupe les légumes.","Égoutte le thon et le maïs.","Mélange tous les ingrédients et assaisonne."],
+    tip:"Ajoute du pain ou des pommes de terre pour un repas plus nourrissant."
+  },
+  {
+    name:"Soupe de légumes",
+    category:"Soupe", time:35, servings:3,
+    types:["vegetarien"],
+    ingredients:["carottes","pommes de terre","poireau","oignon"],
+    steps:["Lave et coupe les légumes.","Mets-les dans une casserole et couvre d'eau.","Laisse cuire environ 25 à 30 minutes.","Mixe la soupe et ajuste l'assaisonnement."],
+    tip:"Surveille la cuisson : les légumes doivent être tendres."
+  },
+  {
+    name:"Wrap au poulet",
+    category:"Plat principal", time:20, servings:2,
+    types:["rapide","complet"],
+    ingredients:["tortillas","poulet","salade","tomate","yaourt"],
+    steps:["Coupe le poulet en lanières et cuis-le complètement.","Mélange le yaourt avec un peu de sel et de poivre.","Garnis les tortillas de salade, tomate, poulet et sauce.","Roule les wraps et sers immédiatement."],
+    tip:"Tu peux remplacer le poulet par des pois chiches cuits."
+  },
+  {
+    name:"Crêpes simples",
+    category:"Dessert", time:25, servings:4,
+    types:["rapide","vegetarien"],
+    ingredients:["farine","lait","œufs","beurre"],
+    steps:["Mélange la farine et les œufs.","Verse le lait progressivement en fouettant.","Fais chauffer une poêle légèrement beurrée.","Verse une petite louche de pâte et cuis les deux faces."],
+    tip:"Tu peux les servir sucrées ou salées."
+  },
+  {
+    name:"Porridge banane-avoine",
+    category:"Petit-déjeuner", time:8, servings:1,
+    types:["rapide","vegetarien"],
+    ingredients:["flocons d'avoine","lait","banane"],
+    steps:["Verse les flocons et le lait dans une casserole.","Fais chauffer à feu doux en remuant pendant 4 à 6 minutes.","Ajoute la banane coupée en rondelles."],
+    tip:"Ajoute un peu de cannelle si tu en as."
+  },
+  {
+    name:"Pancakes moelleux",
+    category:"Petit-déjeuner", time:20, servings:3,
+    types:["vegetarien"],
+    ingredients:["farine","lait","œuf","levure"],
+    steps:["Mélange la farine et la levure.","Ajoute l'œuf et le lait puis mélange.","Verse de petits tas dans une poêle chaude légèrement huilée.","Retourne quand des bulles apparaissent et cuis l'autre côté."],
+    tip:"Sers avec des fruits ou du yaourt."
+  },
+  {
+    name:"Riz aux légumes et œufs",
+    category:"Pâtes et riz", time:20, servings:2,
+    types:["rapide","vegetarien","complet"],
+    ingredients:["riz","œufs","carotte","petits pois","oignon"],
+    steps:["Fais cuire le riz.","Fais revenir les légumes coupés dans une poêle.","Ajoute le riz cuit et mélange.","Ajoute les œufs et fais-les cuire complètement."],
+    tip:"Les légumes surgelés fonctionnent très bien."
+  },
+  {
+    name:"Curry de pois chiches",
+    category:"Végétarien", time:25, servings:3,
+    types:["rapide","vegetarien","complet"],
+    ingredients:["pois chiches","tomates","lait de coco","oignon","curry"],
+    steps:["Fais revenir l'oignon haché avec un peu d'huile.","Ajoute le curry, les tomates et les pois chiches rincés.","Verse le lait de coco et laisse mijoter 15 minutes.","Goûte et ajuste l'assaisonnement."],
+    tip:"Sers avec du riz ou du pain."
+  },
+  {
+    name:"Gâteau au yaourt",
+    category:"Dessert", time:40, servings:6,
+    types:["vegetarien"],
+    ingredients:["yaourt","farine","sucre","œufs","huile","levure"],
+    steps:["Préchauffe le four à 180 °C.","Mélange un yaourt, 3 pots de farine, 2 pots de sucre et 3 œufs.","Ajoute 1 pot d'huile et la levure.","Verse dans un moule et fais cuire environ 30 minutes."],
+    tip:"Vérifie la cuisson avec la pointe d'un couteau."
+  }
 ];
-function makeRecipeList(query=''){
-  const names=foods.map(f=>f.name.toLowerCase());
-  const q=query.trim().toLowerCase();
-  return recipeBank.map(r=>{
-    const all=[...r.needs,...r.extras];
-    const matching=[...new Set(all.filter(n=>names.some(x=>x.includes(n)||n.includes(x))))];
-    const main=r.needs.some(n=>names.some(x=>x.includes(n)||n.includes(x)));
-    const queryMatch=!q||r.name.toLowerCase().includes(q)||matching.some(n=>n.includes(q))||names.some(n=>n.includes(q)&&matching.length);
-    return {...r,matching,score:matching.length+(main?3:0),queryMatch};
-  }).filter(r=>r.queryMatch&&(r.score>0||!q)).sort((a,b)=>b.score-a.score).slice(0,6);
-}
-function recipeHTML(r){
-  return `<article class="recipe"><h3>🍽️ ${esc(r.name)}</h3><p class="muted">Dans ton stock : ${r.matching.length?r.matching.map(esc).join(', '):'à adapter selon ce que tu as'}</p><p>${esc(r.steps)}</p><p class="muted">Vérifie les quantités et la cuisson selon les ingrédients utilisés.</p></article>`;
-}
-function renderRecipes(){
-  const list=makeRecipeList($('recipeSearch').value);
-  $('recipesList').innerHTML=list.length?list.map(recipeHTML).join(''):empty('Pas encore de recette adaptée. Ajoute des aliments ou essaie un autre ingrédient.');
-}
-$('recipeSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renderRecipes()}});
 
-function renderAll(){renderHome();renderFoods();renderRecipes()}
-function exportData(){
-  const blob=new Blob([JSON.stringify(foods,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='mes-aliments-frigo-fute.json';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+function hasIngredient(ingredient) {
+  const aliases = {
+    "œufs":["oeufs","oeuf","œuf"],
+    "pâtes":["pate","pates","spaghetti","macaroni"],
+    "tomates":["tomate","coulis de tomate"],
+    "carottes":["carotte"],
+    "pommes de terre":["pomme de terre","patates"],
+    "petits pois":["petit pois"],
+    "pois chiches":["pois chiche"],
+    "flocons d'avoine":["avoine","flocon d avoine"],
+    "tortillas":["tortilla","wrap","wraps"],
+    "yaourt":["yaourts"],
+    "farine":["farine de blé"]
+  };
+
+  const wanted = normalize(ingredient);
+  return foods.some(food => {
+    const have = normalize(food.name);
+    if (have.includes(wanted) || wanted.includes(have)) return true;
+
+    const alternatives = aliases[ingredient] || [];
+    return alternatives.some(alias => have.includes(normalize(alias)));
+  });
 }
-window.exportData=exportData;
-function clearData(){
-  if(!confirm('Effacer tous les aliments et toutes les photos ? Cette action est définitive.'))return;
-  foods=[];saveFoods();renderAll();notify('Toutes les données ont été effacées.');
+
+function recipeCard(recipe, match = null) {
+  const ingredientList = recipe.ingredients.map(ingredient => {
+    const found = hasIngredient(ingredient);
+    return "<li>" + escapeHTML(ingredient) +
+      (match ? (found ? " ✓" : " — à acheter") : "") + "</li>";
+  }).join("");
+
+  const present = match
+    ? recipe.ingredients.filter(hasIngredient).length
+    : 0;
+
+  return `
+    <article class="recipe">
+      <h3>${escapeHTML(recipe.name)}</h3>
+      <span class="tag">⏱ ${recipe.time} min</span>
+      <span class="tag">🍽 ${recipe.servings} personne(s)</span>
+      ${recipe.types.includes("vegetarien") ? '<span class="tag good">Végétarien</span>' : ""}
+      ${match ? '<span class="tag good">' + present + '/' + recipe.ingredients.length + ' ingrédients présents</span>' : ""}
+      ${match ? '<p><b>Tu as :</b> ' +
+        (recipe.ingredients.filter(hasIngredient).map(escapeHTML).join(", ") || "aucun ingrédient reconnu") +
+        '</p><p><b>Il manque :</b> ' +
+        (recipe.ingredients.filter(ingredient => !hasIngredient(ingredient)).map(escapeHTML).join(", ") || "rien dans la liste") +
+        '</p>' : ""}
+      <details>
+        <summary>Voir les ingrédients et la préparation</summary>
+        <p><b>Ingrédients</b></p>
+        <ul>${ingredientList}</ul>
+        <p><b>Préparation</b></p>
+        <ol>${recipe.steps.map(step => "<li>" + escapeHTML(step) + "</li>").join("")}</ol>
+        <div class="notice">💡 ${escapeHTML(recipe.tip)}</div>
+      </details>
+    </article>
+  `;
 }
-window.clearData=clearData;
+
+function renderMyRecipes() {
+  if (!foods.length) {
+    $("myRecipeResults").innerHTML =
+      '<div class="empty">Ajoute d’abord des aliments dans « Mon frigo » pour recevoir des suggestions.</div>';
+    return;
+  }
+
+  const type = $("mealType").value;
+  const maxMissing = Number($("maxMissing").value);
+
+  let found = recipes.map(recipe => ({
+    recipe,
+    missing: recipe.ingredients.filter(ingredient => !hasIngredient(ingredient)).length
+  }));
+
+  found = found.filter(item => item.missing <= maxMissing);
+
+  if (type === "rapide") {
+    found = found.filter(item => item.recipe.time <= 25);
+  }
+  if (type === "vegetarien") {
+    found = found.filter(item => item.recipe.types.includes("vegetarien"));
+  }
+  if (type === "complet") {
+    found = found.filter(item => item.recipe.types.includes("complet"));
+  }
+
+  found.sort((a, b) =>
+    a.missing - b.missing || a.recipe.time - b.recipe.time
+  );
+
+  $("myRecipeResults").innerHTML = found.length
+    ? found.map(item => recipeCard(item.recipe, true)).join("")
+    : '<div class="empty">Aucune recette ne correspond. Autorise plus d’ingrédients manquants ou ajoute des aliments.</div>';
+}
+
+function renderExplore() {
+  const query = normalize($("recipeSearch").value);
+  const category = $("exploreCategory").value;
+  const maxTime = Number($("exploreTime").value);
+
+  const found = recipes.filter(recipe => {
+    const text = normalize(
+      recipe.name + " " + recipe.category + " " + recipe.ingredients.join(" ")
+    );
+
+    const matchesQuery = !query || text.includes(query);
+    const matchesCategory = !category ||
+      recipe.category === category ||
+      (category === "Végétarien" && recipe.types.includes("vegetarien"));
+
+    return matchesQuery && matchesCategory && recipe.time <= maxTime;
+  }).sort((a, b) => a.name.localeCompare(b.name, "fr"));
+
+  $("exploreResults").innerHTML = found.length
+    ? found.map(recipe => recipeCard(recipe)).join("")
+    : '<div class="empty">Aucune recette trouvée. Essaie un autre mot ou enlève un filtre.</div>';
+}
+
+/* Les boutons des aliments fonctionnent même après leur affichage */
+document.addEventListener("click", event => {
+  const consumeButton = event.target.closest("[data-consume]");
+  const deleteButton = event.target.closest("[data-delete]");
+
+  if (consumeButton) consumeFood(consumeButton.dataset.consume);
+  if (deleteButton) deleteFood(deleteButton.dataset.delete);
+});
+
+function renderAll() {
+  renderInventory();
+  renderMyRecipes();
+  renderExplore();
+}
+
+/* Affiche immédiatement l'application au démarrage */
 renderAll();
-go('home');
+showTab("inventory");
 </script>
 </body>
 </html>
+
+
